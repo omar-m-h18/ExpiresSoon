@@ -2,7 +2,7 @@
  * Room seeding — the ONLY public surface of the seeding feature.
  *
  * Nothing outside this folder may import `sample-items` or `date-offset`
- * directly. Callers use `seedRoomIfEmpty` and `clearRoom` only.
+ * directly. Callers use `seedRoomIfEmpty`, `clearRoom`, and `resetRoom` only.
  *
  * ## Why rooms are not seeded automatically
  *
@@ -23,8 +23,41 @@ import { eq, sql } from "drizzle-orm";
 import { db, itemsTable } from "@workspace/db";
 import { generateSampleItems } from "./sample-items";
 
+type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 /** In-flight seeding promises per owner, so parallel callers share one seed. */
 const inFlightSeeds = new Map<string, Promise<void>>();
+
+function buildSampleRows(ownerId: string) {
+  return generateSampleItems().map((item) => ({
+    ownerId,
+    title: item.title,
+    category: item.category ?? null,
+    expirationDate: item.expiration_date,
+    notes: item.notes ?? null,
+  }));
+}
+
+async function seedInTransaction(tx: DbTransaction, ownerId: string): Promise<void> {
+  // Serialize per room across *processes*. The in-memory `inFlightSeeds` map
+  // only dedupes within a single instance, so two replicas serving the same
+  // reset request could both pass the check above and insert the rows twice.
+  // This transaction-scoped advisory lock makes the re-check below
+  // authoritative; Postgres releases it automatically on commit or rollback.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${ownerId}))`);
+
+  const alreadySeeded = await tx
+    .select({ id: itemsTable.id })
+    .from(itemsTable)
+    .where(eq(itemsTable.ownerId, ownerId))
+    .limit(1);
+
+  if (alreadySeeded.length > 0) {
+    return;
+  }
+
+  await tx.insert(itemsTable).values(buildSampleRows(ownerId));
+}
 
 /**
  * Insert the example rows for `ownerId`, but only if that room is still empty.
@@ -66,33 +99,23 @@ async function insertIfEmpty(ownerId: string): Promise<void> {
     return;
   }
 
-  const rows = generateSampleItems().map((item) => ({
-    ownerId,
-    title: item.title,
-    category: item.category ?? null,
-    expirationDate: item.expiration_date,
-    notes: item.notes ?? null,
-  }));
+  await db.transaction((tx) => seedInTransaction(tx, ownerId));
+}
 
+/**
+ * Atomically discard the previous room's items and seed the replacement room
+ * with the example roster inside a single database transaction.
+ *
+ * If either step fails, PostgreSQL rolls back the delete so the previous room's
+ * data remains intact.
+ *
+ * @param oldOwnerId - the previous ephemeral session id to clear
+ * @param newOwnerId - the fresh ephemeral session id to seed
+ */
+export async function resetRoom(oldOwnerId: string, newOwnerId: string): Promise<void> {
   await db.transaction(async (tx) => {
-    // Serialize per room across *processes*. The in-memory `inFlightSeeds` map
-    // only dedupes within a single instance, so two replicas serving the same
-    // reset request could both pass the check above and insert the rows twice.
-    // This transaction-scoped advisory lock makes the re-check below
-    // authoritative; Postgres releases it automatically on commit or rollback.
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${ownerId}))`);
-
-    const alreadySeeded = await tx
-      .select({ id: itemsTable.id })
-      .from(itemsTable)
-      .where(eq(itemsTable.ownerId, ownerId))
-      .limit(1);
-
-    if (alreadySeeded.length > 0) {
-      return;
-    }
-
-    await tx.insert(itemsTable).values(rows);
+    await tx.delete(itemsTable).where(eq(itemsTable.ownerId, oldOwnerId));
+    await seedInTransaction(tx, newOwnerId);
   });
 }
 
