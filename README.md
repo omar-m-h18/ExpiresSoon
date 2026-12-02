@@ -31,7 +31,7 @@ Each item has a title, category, expiration date, and notes. Status (*Active* /
 
 ## Run it
 
-Requires Node 24+, pnpm 10.30.3 (via Corepack), PostgreSQL 15+.
+Requires Node 24+, pnpm 10.30.3 (via Corepack), and a PostgreSQL server (CI runs Postgres 16).
 
 ```bash
 git clone https://github.com/omar-m-h18/ExpiresSoon
@@ -46,6 +46,9 @@ Config is read from `process.env` (there is no dotenv). See `.env.example`. Mini
 export DATABASE_URL="postgresql://postgres:password@localhost:5432/expiresoon"
 export PORT=3001
 ```
+
+In production also set `SESSION_SECRET` (generate with `openssl rand -base64 32`) and
+`FRONTEND_URL` — the API refuses to start without them.
 
 Two terminals:
 
@@ -85,7 +88,7 @@ Base path `/api`. Contract: `lib/api-spec/openapi.yaml`.
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/healthz` | Also served at root `/healthz`. |
-| GET | `/session` | Validates the signed cookie. |
+| GET | `/session` | Confirms the session layer is alive (the signed cookie is validated on every request). |
 | POST | `/session/reset` | Clears the room, writes 4 sample items. |
 | GET | `/items` | Filters: `search`, `status`, `sort`. |
 | POST | `/items` | Capped at `MAX_ITEMS_PER_OWNER` (default 10) -> 409 when full. |
@@ -111,6 +114,8 @@ ExpiresSoon/
 ├── AGENTS.md             # commands + gotchas for coding agents
 ├── KNOWLEDGE.md          # architecture and operations
 ├── ROADMAP.md            # planned work + rejected approaches
+├── CONTRIBUTING.md       # how to contribute
+├── CHANGELOG.md          # notable changes, newest first
 └── decision documentation.md   # ADR log
 ```
 
