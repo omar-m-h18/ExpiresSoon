@@ -6,6 +6,67 @@ Each item has a title, category, expiration date, and notes. Status (*Active* /
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**Live demo:** https://expiressoon.netlify.app
+
+Status: demo / not under active development — early-access interest form only.
+
+![ExpiresSoon dashboard (live demo, built-in sample items)](artifacts/expiry-tracker/public/screenshot.png)
+
+## Who it is for / not for
+
+For UAE small businesses and HR, PRO, and admin staff tracking licences, visas,
+insurance, and documents — anyone who needs to see at a glance what is active,
+expiring soon, or already expired.
+
+Not for teams: there are no accounts or sharing, and ExpiresSoon sends no
+outbound reminders or emails. What you get instead is a dashboard that surfaces
+urgency — a "needs attention" queue and an "expiring this week" spotlight —
+whenever you open it.
+
+## FAQ
+
+**How do I track a licence expiry?**
+Add an item with a title, category, expiration date, and optional notes — for
+example, your trade licence with its expiry date. ExpiresSoon computes its
+status (Active / Expiring Soon / Expired) fresh on every request, so the
+dashboard always shows days-remaining truth without a stored status you have
+to maintain yourself.
+
+**Will it remind me before something expires?**
+No — ExpiresSoon sends no outbound reminders, emails, or alerts today.
+Instead, open the dashboard and its needs-attention queue lists overdue and
+upcoming items first, while the expiring-this-week spotlight highlights what's
+due next. Checking the demo regularly is how you stay ahead; automated alert
+delivery is a waitlist topic, not a shipped feature.
+
+**Can my team share one tracker?**
+Not yet. There are no accounts and no team sharing: every visitor gets a
+private, anonymous room via an HMAC-signed cookie, capped at ten items by
+default. That keeps the demo instant and signup-free, but it means one room
+per browser session. If multi-user sync ever launches, the early-access
+waitlist is where interest is collected.
+
+**What does it cost?**
+The live demo is free to use — no signup, no payment. The source code is MIT
+licensed, so you can also run your own copy from this repository. There is no
+paid plan, support tier, or hosted subscription today; the only ask is
+optional: join the early-access waitlist if you want launch updates.
+
+**Where does my data live?**
+In a private, ephemeral demo room on the server, identified only by an
+HMAC-signed cookie in your browser — no account, no email, no signup. Your
+items are scoped to that room, and the API validates the signed session on
+every request. Treat the demo as a sandbox for trying the workflow, not
+long-term storage.
+
+**Why not just use a spreadsheet?**
+A spreadsheet can list dates, but you must maintain the status yourself —
+formulas, conditional formatting, sorting by urgency. ExpiresSoon derives
+Active / Expiring Soon / Expired status at query time and surfaces it as
+dashboard counts, a needs-attention queue, an expiring-this-week spotlight,
+plus debounced search and URL-synced status tabs, all computed fresh on every
+request.
+
 ## What it does
 
 - Full CRUD over tracked items.
@@ -125,6 +186,7 @@ ExpiresSoon/
 - `KNOWLEDGE.md` — architecture, demo model, hosting, CI.
 - `ROADMAP.md` — planned work and deliberately rejected ideas.
 - `CONTRIBUTING.md` — how to contribute.
+- `README.STE100.md` — technical specification and user manual (ASD-STE100).
 
 ## License
 
