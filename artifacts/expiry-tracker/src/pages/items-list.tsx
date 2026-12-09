@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import {
   useListItems,
   useDeleteItem,
+  useClearSession,
   getGetItemsSummaryQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,7 +17,7 @@ import { formatDate, cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useItemFilters } from "@/hooks/use-item-filters";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { Search, Trash2, ArrowUp, ArrowDown, AlertCircle, Sparkles, X } from "lucide-react";
+import { Search, Trash2, ArrowUp, ArrowDown, AlertCircle, Sparkles, X, RotateCcw } from "lucide-react";
 import { openTallyWaitlist } from "@/lib/tally";
 import {
   AlertDialog,
@@ -47,6 +48,7 @@ export function ItemsList() {
 
   const queryClient = useQueryClient();
   const deleteItem = useDeleteItem();
+  const clearSession = useClearSession();
   const { toast } = useToast();
 
   // Room-wide emptiness, independent of the search box and status tabs below.
@@ -65,6 +67,22 @@ export function ItemsList() {
     if (typeof window !== "undefined") {
       sessionStorage.setItem("expiresoon_hide_early_access_callout", "true");
     }
+  };
+
+  // Start fresh: delete this demo room server-side and clear the HttpOnly
+  // session cookie (the client cannot clear it). Next fetch mints a new
+  // empty room, so a shared browser never resurrects the previous visitor.
+  const handleStartFresh = () => {
+    clearSession.mutate(undefined, {
+      onSuccess: () => {
+        queryClient.invalidateQueries();
+        toast({ title: "Fresh demo started — previous room cleared" });
+      },
+      onError: (err) => {
+        const msg = err instanceof Error ? err.message : "Could not start fresh";
+        toast({ title: msg, variant: "destructive" });
+      },
+    });
   };
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
@@ -92,9 +110,35 @@ export function ItemsList() {
             Manage and track all your expirations.
           </p>
         </div>
-        <Link href="/demo/items/new">
-          <Button className="font-semibold shadow-2xs">Add Item</Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="font-semibold shadow-2xs" disabled={clearSession.isPending}>
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Start fresh
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Start fresh?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This deletes every item in your current demo room and clears your
+                  session, so the next visitor on this browser starts with an empty demo.
+                  This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleStartFresh} disabled={clearSession.isPending}>
+                  Start fresh
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Link href="/demo/items/new">
+            <Button className="font-semibold shadow-2xs">Add Item</Button>
+          </Link>
+        </div>
       </div>
 
       <div className="bg-card border border-border/80 rounded-xl p-3 sm:p-3.5 shadow-2xs flex flex-col gap-3">

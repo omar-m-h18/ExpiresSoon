@@ -11,4 +11,6 @@ export interface SessionInfo {
   demo: boolean;
   /** The ephemeral session id (when returned by the reset endpoint) */
   ownerId?: string;
+  /** True when returned by POST /session/clear (room deleted, cookie cleared, nothing seeded) */
+  cleared?: boolean;
 }

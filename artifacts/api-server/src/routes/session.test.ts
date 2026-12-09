@@ -5,12 +5,14 @@ import express, { type Request, type Response, type NextFunction } from "express
 import cookieParser from "cookie-parser";
 import { SESSION_COOKIE } from "../lib/session";
 
-const { resetRoomMock } = vi.hoisted(() => ({
+const { resetRoomMock, clearRoomMock } = vi.hoisted(() => ({
   resetRoomMock: vi.fn<(oldOwnerId: string, newOwnerId: string) => Promise<void>>(),
+  clearRoomMock: vi.fn<(ownerId: string) => Promise<void>>(),
 }));
 
 vi.mock("../seed", () => ({
   resetRoom: resetRoomMock,
+  clearRoom: clearRoomMock,
 }));
 
 import requireSession from "../middlewares/requireSession";
@@ -61,6 +63,7 @@ describe("POST /api/session/reset", () => {
 
   beforeEach(() => {
     resetRoomMock.mockReset();
+    clearRoomMock.mockReset();
     activeRes = undefined;
     activeReqOwnerId = undefined;
   });
@@ -129,5 +132,38 @@ describe("POST /api/session/reset", () => {
     expect(followUp.status).toBe(200);
     expect(followUp.headers.getSetCookie()).toEqual([]);
     expect(activeReqOwnerId).toBe(roomAId);
+  });
+
+  it("clears only the caller's room and expires the HttpOnly cookie", async () => {
+    const { cookiePair: roomACookie, ownerId: roomAId } = await mintSessionCookie();
+
+    const res = await fetch(`${baseUrl}/api/session/clear`, {
+      method: "POST",
+      headers: { cookie: roomACookie },
+    });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ demo: true, cleared: true });
+    expect(clearRoomMock).toHaveBeenCalledTimes(1);
+    expect(clearRoomMock).toHaveBeenCalledWith(roomAId);
+
+    const setCookies = res.headers.getSetCookie();
+    expect(setCookies).toHaveLength(1);
+    expect(setCookies[0]).toContain(`${SESSION_COOKIE}=;`);
+    expect(setCookies[0]).toContain("HttpOnly");
+    expect(setCookies[0]).toMatch(/Expires=Thu, 01 Jan 1970|Max-Age=0/);
+  });
+
+  it("does not clear the cookie when deleting the room fails", async () => {
+    const { cookiePair: roomACookie } = await mintSessionCookie();
+    clearRoomMock.mockRejectedValue(new Error("database delete failed"));
+
+    const res = await fetch(`${baseUrl}/api/session/clear`, {
+      method: "POST",
+      headers: { cookie: roomACookie },
+    });
+
+    expect(res.status).toBe(500);
+    expect(res.headers.getSetCookie()).toEqual([]);
   });
 });

@@ -738,6 +738,78 @@ export const useResetSession = <TError = unknown,
       return useMutation(getResetSessionMutationOptions(options));
     }
 
+export const getClearSessionUrl = () => {
+
+
+
+
+  return `/api/session/clear`
+}
+
+/**
+ * Deletes only the caller's own anonymous room, clears the HttpOnly session cookie server-side, and does not seed sample data. The next request mints a brand-new empty room.
+ * @summary Start fresh (delete current room items + clear the session cookie)
+ */
+export const clearSession = async ( options?: RequestInit): Promise<SessionInfo> => {
+
+  return customFetch<SessionInfo>(getClearSessionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getClearSessionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearSession>>, TError,void, TContext> => {
+
+const mutationKey = ['clearSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearSession>>, void> = () => {
+
+
+          return  clearSession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearSessionMutationResult = NonNullable<Awaited<ReturnType<typeof clearSession>>>
+
+    export type ClearSessionMutationError = unknown
+
+    /**
+ * @summary Start fresh (delete current room items + clear the session cookie)
+ */
+export const useClearSession = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof clearSession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getClearSessionMutationOptions(options));
+    }
+
 export const getCreateLeadUrl = () => {
 
 

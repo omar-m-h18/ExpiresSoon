@@ -14,6 +14,8 @@ export interface SessionInfo {
   demo: boolean;
   /** The ephemeral session id (when returned by the reset endpoint) */
   ownerId?: string;
+  /** True when returned by POST /session/clear (room deleted, cookie cleared, nothing seeded) */
+  cleared?: boolean;
 }
 
 export interface LeadInput {
@@ -59,24 +61,48 @@ export interface Item {
 }
 
 export interface ItemInput {
-  /** @minLength 1 */
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
   title: string;
-  /** @nullable */
+  /**
+     * @maxLength 100
+     * @nullable
+     */
   category?: string | null;
-  /** Date string in YYYY-MM-DD format */
+  /**
+     * Date string in YYYY-MM-DD format
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
   expiration_date: string;
-  /** @nullable */
+  /**
+     * @maxLength 5000
+     * @nullable
+     */
   notes?: string | null;
 }
 
 export interface ItemUpdate {
-  /** @minLength 1 */
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
   title?: string;
-  /** @nullable */
+  /**
+     * @maxLength 100
+     * @nullable
+     */
   category?: string | null;
-  /** Date string in YYYY-MM-DD format */
+  /**
+     * Date string in YYYY-MM-DD format
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
   expiration_date?: string;
-  /** @nullable */
+  /**
+     * @maxLength 5000
+     * @nullable
+     */
   notes?: string | null;
 }
 
@@ -96,6 +122,7 @@ export interface ErrorResponse {
 export type ListItemsParams = {
 /**
  * Search by title or category (case-insensitive)
+ * @maxLength 200
  */
 search?: string;
 /**
