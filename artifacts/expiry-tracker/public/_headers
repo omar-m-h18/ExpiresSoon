@@ -1,0 +1,10 @@
+# Per-route indexing: landing and demo indexable; session app screens noindex.
+/demo/items*
+  X-Robots-Tag: noindex, follow
+
+/demo/items/*
+  X-Robots-Tag: noindex, follow
+
+# Long-lived cache for fingerprinted build assets only.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,15 @@
+# ExpiresSoon
+
+> Free, open-source browser demo to track licence, visa, insurance and document expiry dates for UAE small businesses and HR/PRO/admin staff. Status: demo / not under active development — early-access interest form only.
+
+ExpiresSoon tracks items that expire — licences, subscriptions, visas, insurance, warranties and documents. Each item has a title, category, expiration date and notes. Status (Active / Expiring Soon / Expired) is computed on every request, never stored.
+
+## Key facts
+
+- Live demo: https://expiressoon.netlify.app/
+- Source code (MIT): https://github.com/omar-m-h18/ExpiresSoon
+- Dashboard with status counts, a needs-attention queue and an expiring-this-week spotlight
+- Search by title/category with status filters; 3-step first-run tour on an empty room
+- Anonymous demo: each visitor gets a private room via a signed cookie. No accounts.
+- Explicit limits: no team sharing, no outbound reminders or emails, no paid plan today
+- Stack: React 19, Vite, Tailwind, Express 5, PostgreSQL + Drizzle, OpenAPI-first

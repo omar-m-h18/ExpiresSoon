@@ -2,22 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>ExpiresSoon</title>
-    <meta name="description" content="ExpiresSoon — track expiration dates for licenses, subscriptions, documents, and more." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="ExpiresSoon" />
-    <meta property="og:description" content="ExpiresSoon — track expiration dates for licenses, subscriptions, documents, and more." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExpiresSoon — Track Licence, Visa &amp; Document Expiry Dates</title>
+    <meta name="description" content="ExpiresSoon is a free, open-source browser demo to track licence, visa, insurance and document expiry dates for UAE small businesses. No accounts." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://expiressoon.netlify.app/" />
+    <meta name="theme-color" content="#fbf9f6" />
+    <meta property="og:title" content="ExpiresSoon — Track Licence, Visa &amp; Document Expiry Dates" />
+    <meta property="og:description" content="Free open-source browser demo to track licence, visa, insurance and document expiry dates for UAE small businesses. No accounts." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ExpiresSoon" />
+    <meta property="og:url" content="https://expiressoon.netlify.app/" />
+    <meta property="og:image" content="https://expiressoon.netlify.app/screenshot.png" />
+    <meta property="og:image:alt" content="ExpiresSoon dashboard showing expiry status counts and tracked items" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ExpiresSoon" />
-    <meta name="twitter:description" content="ExpiresSoon — track expiration dates for licenses, subscriptions, documents, and more." />
+    <meta name="twitter:title" content="ExpiresSoon — Track Licence, Visa &amp; Document Expiry Dates" />
+    <meta name="twitter:description" content="Free open-source browser demo to track licence, visa, insurance and document expiry dates for UAE small businesses. No accounts." />
+    <meta name="twitter:image" content="https://expiressoon.netlify.app/screenshot.png" />
+    <meta name="twitter:image:alt" content="ExpiresSoon dashboard showing expiry status counts and tracked items" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "ExpiresSoon",
+      "url": "https://expiressoon.netlify.app/",
+      "description": "Free, open-source browser demo to track licence, visa, insurance and document expiry dates for UAE small businesses. No accounts.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web browser",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://opensource.org/licenses/MIT",
+      "sameAs": ["https://github.com/omar-m-h18/ExpiresSoon"]
+    }
+    </script>
     <!-- Tally's embed script is intentionally NOT loaded here: a static script
          tag would send every visitor's IP to Tally before any interaction.
          It is injected on first waitlist click instead — see src/lib/tally.ts. -->
   </head>
   <body>
+    <noscript>
+      <main>
+        <h1>ExpiresSoon — track licence, visa &amp; document expiry dates</h1>
+        <p>ExpiresSoon is a free, open-source browser demo for UAE small businesses and
+        HR, PRO and admin staff who track company and employee document expiry dates.
+        Each item has a title, category, expiration date and notes; status is computed
+        on every request.</p>
+        <ul>
+          <li>Dashboard with status counts, a needs-attention queue and an expiring-this-week spotlight</li>
+          <li>Search by title or category, with status filters</li>
+          <li>Anonymous demo room — no accounts, no signup</li>
+          <li>Explicit limits: no team sharing and no outbound reminders or emails</li>
+        </ul>
+        <p>Status: demo / not under active development — early-access interest form only.</p>
+        <p><a href="/demo">Open the live demo</a> ·
+        <a href="https://github.com/omar-m-h18/ExpiresSoon">Source code on GitHub</a></p>
+      </main>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

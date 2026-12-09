@@ -1,2 +1,18 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+
+# AI crawlers: welcome — public landing/demo facts are accurate and current.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://expiressoon.netlify.app/sitemap.xml
