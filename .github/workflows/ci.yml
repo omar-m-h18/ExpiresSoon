@@ -108,6 +108,7 @@ jobs:
           fi
 
       - name: Deploy to Netlify (production)
+        id: netlify-deploy
         uses: nwtgck/actions-netlify@v3
         with:
           publish-dir: artifacts/expiry-tracker/dist/public
@@ -129,15 +130,16 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
 
-      # Proves the deploy reached expiressoon.netlify.app AND that the site is now
-      # serving the exact bundle this run produced.
-      #
-      # NOTE: This step will always fail when Netlify's "Auto publishing" is
-      # disabled in the Netlify dashboard — because Netlify accepts the upload
-      # but does not swap the live domain to it. If you keep auto-publishing
-      # off and publish manually via the Netlify UI, remove or comment out this
-      # step. See D-013 in "decision documentation.md".
+      # Compares the bundle this build produced with the bundle the live site
+      # serves. Netlify Auto publishing stays OFF by design (D-013): Actions
+      # uploads, the owner publishes manually in the Netlify dashboard. When
+      # the bundles differ for that reason, the deploy is uploaded but not yet
+      # published — an expected pending state, so warn loudly (annotation +
+      # job summary) and pass, instead of failing every run until a human
+      # clicks Publish (D-020). Unreadable bundle names still fail hard.
       - name: Confirm the live site runs the new build
+        env:
+          DEPLOY_URL: ${{ steps.netlify-deploy.outputs.deploy-url }}
         run: |
           set -euo pipefail
 
@@ -155,6 +157,7 @@ jobs:
 
           echo "Bundle this build produced: ${built:-<not found>}"
           echo "Bundle the live site serves: ${live:-<not found>}"
+          echo "Uploaded deploy: ${DEPLOY_URL:-<unknown>}"
 
           if [ -z "$built" ] || [ -z "$live" ]; then
             echo "::error::Could not read a bundle name from the build output or from the live site."
@@ -162,9 +165,17 @@ jobs:
           fi
 
           if [ "$built" != "$live" ]; then
-            echo "::error::The live site serves $live but this build produced $built."
-            echo "::error::The deploy did not reach expiressoon.netlify.app. The most likely cause is that NETLIFY_SITE_ID points at a different Netlify site. Compare it with the API ID shown in Netlify under Site settings for expiressoon.netlify.app."
-            exit 1
+            echo "::warning::Live site serves $live but this build produced $built. The deploy was uploaded to Netlify but is not published yet — Netlify Auto publishing is OFF by design (D-013/D-020), so a manual publish in the Netlify dashboard is still required."
+            {
+              echo "## ⚠️ Netlify manual publish required"
+              echo ""
+              echo "This build produced \`$built\` but the live site serves \`$live\`."
+              echo ""
+              echo "The deploy was uploaded successfully but Netlify Auto publishing is OFF by design (D-013/D-020). Publish it from the Netlify dashboard (Deploys -> latest deploy -> Publish deploy):"
+              echo ""
+              echo "${DEPLOY_URL:-<see the deploy step output above>}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
 
           curl --fail --silent --show-error \

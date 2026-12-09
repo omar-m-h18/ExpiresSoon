@@ -302,6 +302,28 @@ the 4 samples and creating a custom item. Add a "Skip tutorial" action persisted
 
 ---
 
+## D-020 — Live-bundle confirm step warns instead of failing on unpublished deploys
+**2026-12-09 · Accepted — implemented on `main`**
+
+**Context:** The `ea21f27` run went red solely at "Confirm the live site runs the new build":
+typecheck, DB tests, Vite build, and the Netlify upload all succeeded, but the live domain
+still served the previous bundle because Auto publishing remains off (D-013: Actions uploads,
+owner clicks Publish deploy). For an open-source repo a permanently red Actions badge on the
+intended manual-publish workflow misreads as broken code; the earlier SEO-only commit even
+passed the check vacuously because its JS bundle hash was unchanged.
+
+**Decision:** Keep manual publishing (zero Netlify build minutes). The confirm step now:
+1. Still **fails hard** if a bundle name cannot be read from the build output or the live site.
+2. **Warns** (`::warning::` annotation + job-summary call to action with the uploaded deploy URL)
+   and exits 0 when the bundles differ because the uploaded deploy is not yet published.
+3. Keeps the API session check and success notice when the live bundle matches.
+
+**Consequence:** a green run no longer proves production == HEAD when the warning fires — check
+the job summary/log annotation for "manual publish required". Publishing the uploaded deploy in
+the Netlify dashboard remains a required human step.
+
+---
+
 ## Rejected and superseded
 
 - **`SEED_SAMPLE_DATA` feature flag** — superseded by D-002. A flag is a way to forget,
