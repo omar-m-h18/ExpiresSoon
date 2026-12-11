@@ -1,6 +1,6 @@
 # ExpiresSoon
 
-Track things that expire — licences, subscriptions, documents, insurance, warranties.
+ExpiresSoon helps UAE small businesses and their HR, PRO and admin staff track licence, visa, insurance, subscription, warranty and document expiry dates — free browser demo, no accounts, no outbound reminders.
 Each item has a title, category, expiration date, and notes. Status (*Active* /
 *Expiring Soon* / *Expired*) is computed on every request, never stored.
 
@@ -66,6 +66,47 @@ Active / Expiring Soon / Expired status at query time and surfaces it as
 dashboard counts, a needs-attention queue, an expiring-this-week spotlight,
 plus debounced search and URL-synced status tabs, all computed fresh on every
 request.
+
+**What can I track, and which categories are there?**
+Anything with an expiry date: licences, visas, insurance, subscriptions, warranties,
+documents, software, or health-related items. Categories are free-form, so type your
+own or pick a suggestion such as Documents, Subscriptions, Insurance, Software,
+Warranties, or Health, then add a title, expiration date, and optional notes for
+context.
+
+**Is my demo room private on a shared browser? What does Start fresh do?**
+Your room is identified only by a signed cookie in this browser, with no account or
+email, so use Start fresh on a shared browser when you finish. That control clears
+your room and session; simply refreshing retains the room by design. Do not enter
+sensitive or confidential information into the demo.
+
+**Is ExpiresSoon production-ready or actively maintained?**
+No. ExpiresSoon is a free browser demo, not a production-ready service, and it is not
+under active development. Use it to try the expiry-tracking workflow, and run the
+MIT-licensed source yourself if you need control, but expect an ephemeral demo room,
+no support tier, and no commitment to ongoing maintenance or fixes.
+
+**How is this different from dedicated UAE compliance tools?**
+Dedicated UAE compliance tools are alternatives for teams needing capabilities this
+demo does not offer, such as outbound alerts, accounts, sharing, or durable storage.
+ExpiresSoon instead fills a simple gap: instant, signup-free expiry status computed
+automatically, with a needs-attention queue. See the comparison below for an honest
+fit check.
+
+## Spreadsheet or ExpiresSoon?
+
+| Need | Spreadsheet | ExpiresSoon (demo) |
+|---|---|---|
+| Expiry status derived automatically | No — you maintain formulas/formatting | Yes — Active / Expiring Soon / Expired computed on every request |
+| Needs-attention queue / expiring spotlight | Manual sorting by urgency | Yes — needs-attention queue and expiring-this-week spotlight |
+| No signup | Yes, if your file is local | Yes — anonymous, signup-free demo room |
+| Free / MIT demo | Depends on your tool | Yes — free demo, MIT-licensed source |
+| Outbound reminders/alerts | No automatic delivery by default | No |
+| Team accounts/sharing | Depends on the tool you choose | No — no accounts or sharing |
+| Durable long-term storage | Your own file and backups | No — ephemeral demo room |
+| Active maintenance / production support | Depends on your tool/provider | No — demo, not under active development |
+
+For teams needing the missing capabilities above, dedicated UAE compliance tools such as sanad (document-expiry & compliance tracker for UAE companies) and wajib (UAE compliance/deadline engine) are alternatives to consider.
 
 ## What it does
 
