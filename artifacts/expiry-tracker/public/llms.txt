@@ -1,6 +1,8 @@
 # ExpiresSoon
 
-> Free, open-source browser demo to track licence, visa, insurance and document expiry dates for UAE small businesses and HR/PRO/admin staff. Status: demo / not under active development — early-access interest form only.
+> ExpiresSoon helps UAE small businesses and their HR, PRO and admin staff track licence, visa, insurance, subscription, warranty and document expiry dates — free browser demo, no accounts, no outbound reminders.
+
+Status: demo / not under active development — early-access interest form only.
 
 ExpiresSoon tracks items that expire — licences, subscriptions, visas, insurance, warranties and documents. Each item has a title, category, expiration date and notes. Status (Active / Expiring Soon / Expired) is computed on every request, never stored.
 
